@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>po po｜课间五分钟</title>
+<style>
+  :root{
+    --paper:#FFF8ED;
+    --ink:#213D35;
+    --card:#DDEFE0;
+    --btn:#FFCB8A;
+    --ink-soft:rgba(33,61,53,.68);
+    --ink-faint:rgba(33,61,53,.45);
+  }
+
+  *{ box-sizing:border-box; }
+
+  html,body{ margin:0; padding:0; }
+
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    font-size:16px;
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  .page{
+    width:100%;
+    max-width:1000px;
+    margin:0 auto;
+    padding:28px 24px 40px;
+  }
+
+  /* ---------- 字标 ---------- */
+  .wordmark{
+    display:inline-block;
+    font-size:15px;
+    font-weight:600;
+    letter-spacing:.22em;
+    color:var(--ink);
+    text-decoration:none;
+    padding:2px 0 2px 2px;
+  }
+
+  /* ---------- 首屏 ---------- */
+  .hero{
+    position:relative;
+    padding:64px 0 72px;
+    overflow:hidden;
+  }
+
+  /* 两个手绘感的圆泡泡，呼应 po po */
+  .bubble{
+    position:absolute;
+    border-radius:50%;
+    pointer-events:none;
+    z-index:0;
+  }
+  .bubble--big{
+    width:340px;
+    height:340px;
+    right:-70px;
+    top:6px;
+    background:var(--card);
+    opacity:.85;
+  }
+  .bubble--big::after{
+    content:"";
+    position:absolute;
+    inset:26px;
+    border-radius:50%;
+    border:2px dashed rgba(33,61,53,.14);
+  }
+  .bubble--small{
+    width:132px;
+    height:132px;
+    right:206px;
+    bottom:8px;
+    background:var(--btn);
+    opacity:.9;
+  }
+  .bubble--small::after{
+    content:"";
+    position:absolute;
+    width:26px;height:26px;
+    border-radius:50%;
+    top:26px;left:30px;
+    background:rgba(255,248,237,.6);
+  }
+
+  .hero-inner{ position:relative; z-index:1; max-width:620px; }
+
+  h1{
+    margin:0 0 14px;
+    font-size:clamp(38px, 6.4vw, 62px);
+    line-height:1.16;
+    font-weight:700;
+    letter-spacing:.02em;
+  }
+
+  .subtitle{
+    margin:0 0 34px;
+    font-size:clamp(15px, 2vw, 17px);
+    color:var(--ink-soft);
+    max-width:26em;
+  }
+
+  /* ---------- 按钮 ---------- */
+  .pick{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    appearance:none;
+    border:0;
+    background:var(--btn);
+    color:var(--ink);
+    font-family:inherit;
+    font-size:17px;
+    font-weight:600;
+    padding:15px 30px;
+    border-radius:999px;
+    cursor:pointer;
+    box-shadow:0 3px 0 rgba(33,61,53,.16);
+    transition:transform .16s ease, box-shadow .16s ease, background .16s ease;
+  }
+  .pick::after{
+    content:"";
+    width:9px;height:9px;
+    border-radius:50%;
+    background:var(--ink);
+    opacity:.5;
+    transition:transform .16s ease, opacity .16s ease;
+  }
+  .pick:hover{ transform:translateY(-2px); box-shadow:0 5px 0 rgba(33,61,53,.16); }
+  .pick:active{ transform:translateY(1px); box-shadow:0 2px 0 rgba(33,61,53,.16); }
+  .pick:hover::after{ transform:scale(1.25); opacity:.75; }
+  .pick:focus-visible{
+    outline:3px solid var(--ink);
+    outline-offset:4px;
+  }
+
+  /* ---------- 推荐结果 ---------- */
+  .result{
+    min-height:34px;
+    margin-top:18px;
+    font-size:16px;
+    color:var(--ink);
+    opacity:0;
+    transform:translateY(-4px);
+    transition:opacity .25s ease, transform .25s ease;
+  }
+  .result.is-on{ opacity:1; transform:translateY(0); }
+  .result .label{ color:var(--ink-soft); }
+  .result .name{
+    font-weight:700;
+    border-bottom:2px solid var(--btn);
+    padding-bottom:2px;
+  }
+
+  /* ---------- 卡片 ---------- */
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(3, minmax(0,1fr));
+    gap:20px;
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+
+  .card{
+    position:relative;
+    background:var(--card);
+    border-radius:22px;
+    padding:26px 22px 24px;
+    border:2px solid transparent;
+    transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease, background .22s ease;
+  }
+  .card .icon{
+    width:56px;
+    height:56px;
+    display:block;
+    margin-bottom:16px;
+  }
+  .card .icon img{
+    width:100%;
+    height:100%;
+    display:block;
+  }
+  .card h2{
+    margin:0 0 8px;
+    font-size:18px;
+    font-weight:700;
+    letter-spacing:.01em;
+  }
+  .card p{
+    margin:0;
+    font-size:14.5px;
+    line-height:1.8;
+    color:var(--ink-soft);
+  }
+
+  /* 高亮态 */
+  .card.is-picked{
+    background:#D2EBD7;
+    border-color:var(--ink);
+    transform:translateY(-6px);
+    box-shadow:0 10px 24px rgba(33,61,53,.13);
+  }
+  .card.is-picked::before{
+    content:"就它了";
+    position:absolute;
+    top:-11px;
+    right:18px;
+    background:var(--ink);
+    color:var(--paper);
+    font-size:11.5px;
+    font-weight:600;
+    letter-spacing:.08em;
+    padding:3px 10px;
+    border-radius:999px;
+  }
+
+  /* ---------- 页脚 ---------- */
+  .foot{
+    margin-top:56px;
+    padding-top:22px;
+    border-top:1px solid rgba(33,61,53,.14);
+    display:flex;
+    flex-wrap:wrap;
+    align-items:baseline;
+    gap:6px 16px;
+    font-size:13.5px;
+    color:var(--ink-soft);
+  }
+  .foot .bye{ font-weight:600; color:var(--ink); }
+  .foot .credit{ margin-left:auto; }
+  .foot a{
+    color:var(--ink-soft);
+    text-decoration:underline;
+    text-underline-offset:3px;
+    text-decoration-color:rgba(33,61,53,.35);
+  }
+  .foot a:hover{ color:var(--ink); }
+  .foot a:focus-visible{ outline:2px solid var(--ink); outline-offset:3px; border-radius:4px; }
+
+  .sr-only{
+    position:absolute;
+    width:1px;height:1px;
+    padding:0;margin:-1px;
+    overflow:hidden;
+    clip:rect(0 0 0 0);
+    white-space:nowrap;
+    border:0;
+  }
+
+  /* ---------- 手机 ---------- */
+  @media (max-width:760px){
+    .page{ padding:22px 18px 34px; }
+    .hero{ padding:44px 0 48px; }
+    .bubble--big{ width:230px;height:230px; right:-92px; top:0; }
+    .bubble--small{ width:84px;height:84px; right:16px; bottom:8px; }
+    .cards{ grid-template-columns:1fr; gap:14px; }
+    .card{ padding:22px 20px; display:grid; grid-template-columns:56px 1fr; column-gap:16px; align-items:start; }
+    .card .icon{ margin-bottom:0; grid-row:1 / span 2; width:48px; height:48px; }
+    .card h2{ margin-bottom:4px; }
+    .foot{ margin-top:40px; }
+    .foot .credit{ margin-left:0; }
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{ transition-duration:.01ms !important; animation-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <span class="wordmark">po po</span>
+
+  <header class="hero">
+    <span class="bubble bubble--big" aria-hidden="true"></span>
+    <span class="bubble bubble--small" aria-hidden="true"></span>
+
+    <div class="hero-inner">
+      <h1>课间五分钟</h1>
+      <p class="subtitle">下一节课还没开始，先给自己留五分钟。</p>
+
+      <button class="pick" id="pickBtn" type="button">帮我选一个</button>
+
+      <p class="result" id="result" role="status" aria-live="polite"></p>
+    </div>
+  </header>
+
+  <ul class="cards" id="cards">
+    <li class="card" data-name="出门走一圈">
+      <span class="icon"><img src="assets/footprints.svg" alt="" width="56" height="56"></span>
+      <h2>出门走一圈</h2>
+      <p>离开座位，在走廊走个来回。路过窗边时，看看今天的天是什么颜色。</p>
+    </li>
+    <li class="card" data-name="找三样同色物">
+      <span class="icon"><img src="assets/eyes.svg" alt="" width="56" height="56"></span>
+      <h2>找三样同色物</h2>
+      <p>随手选一个颜色，在身边找出三样同色的东西。书包、笔帽、窗外的招牌都算。</p>
+    </li>
+    <li class="card" data-name="慢慢喝口水">
+      <span class="icon"><img src="assets/teacup.svg" alt="" width="56" height="56"></span>
+      <h2>慢慢喝口水</h2>
+      <p>把手机放在一旁，慢慢喝几口水。不用安排接下来的事，坐一小会儿就好。</p>
+    </li>
+  </ul>
+
+  <footer class="foot">
+    <span class="bye">下次课间见。</span>
+    <span class="credit">图标：<a href="https://openmoji.org/faq/" target="_blank" rel="noopener noreferrer">OpenMoji · CC BY-SA 4.0</a></span>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var button  = document.getElementById('pickBtn');
+  var result  = document.getElementById('result');
+  var cards   = Array.prototype.slice.call(document.querySelectorAll('.card'));
+
+  var lastIndex = -1;
+
+  function pickIndex() {
+    if (cards.length === 1) return 0;
+
+    var i;
+    do {
+      i = Math.floor(Math.random() * cards.length);
+    } while (i === lastIndex);
+
+    return i;
+  }
+
+  function clearHighlight() {
+    cards.forEach(function (card) {
+      card.classList.remove('is-picked');
+    });
+  }
+
+  function show(index) {
+    var card = cards[index];
+    var name = card.getAttribute('data-name');
+
+    clearHighlight();
+    card.classList.add('is-picked');
+
+    result.innerHTML = '';
+    var label = document.createElement('span');
+    label.className = 'label';
+    label.textContent = '这次试试：';
+    var strong = document.createElement('span');
+    strong.className = 'name';
+    strong.textContent = name;
+    result.appendChild(label);
+    result.appendChild(strong);
+
+    result.classList.add('is-on');
+    lastIndex = index;
+  }
+
+  button.addEventListener('click', function () {
+    show(pickIndex());
+  });
+})();
+</script>
+
+</body>
+</html>
